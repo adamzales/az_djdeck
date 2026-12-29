@@ -6,6 +6,16 @@ Kompletní FiveM resource pro **ESX** kombinující **ox_target**, **ox_lib**, *
 
 Complete FiveM resource for **ESX** combining **ox_target**, **ox_lib**, **Vue 3 Web Audio Dual-Deck DJ console**, **multi-room / hybrid interiors**, **in-game Creator (`/djcreator`)**, **admin debug overlay (`/djdebug`)**, **JSON localization (`locales/*.json`)**, and a **YouTube audio resolver + CORS proxy**.
 
+### Náhled / Preview
+
+![AZ DJ Deck — Dual-Deck Web Audio Console](docs/previews/dj-deck.png)
+
+| In-Game Creator — Zóna & `ox_target` / General & Booth | In-Game Creator — Multi-room interiéry / Multi-Room Interiors |
+| :---: | :---: |
+| ![Creator — General](docs/previews/creator-general.png) | ![Creator — Multi-Room](docs/previews/creator-rooms.png) |
+| **In-Game Creator — Outdoor 3D únik zvuku / Outdoor 3D Bleed** | **Debug HUD Overlay (`/djdebug`)** |
+| ![Creator — Outdoor 3D](docs/previews/creator-outdoor.png) | ![Debug HUD Overlay](docs/previews/debug-overlay.png) |
+
 ---
 
 <a id="cz-česká-dokumentace"></a>
@@ -213,6 +223,8 @@ az_djdeck/
 ├── fxmanifest.lua
 ├── config.lua
 ├── README.md                  # CZ + EN documentation
+├── docs/
+│   └── previews/              # UI preview screenshots for README
 ├── shared/
 │   └── locale.lua             # Runtime JSON locale loader (Lua + NUI bridge)
 ├── locales/
