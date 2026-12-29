@@ -1,6 +1,9 @@
 <script setup>
 import { ref } from 'vue';
 import { formatTime } from '../services/nui.js';
+import { useI18n } from '../services/i18n.js';
+
+const { t } = useI18n();
 
 defineProps({
     queue: { type: Array, default: () => [] },
@@ -31,15 +34,15 @@ function submitUrl(targetDeck = null) {
             <input
                 v-model="urlInput"
                 type="text"
-                placeholder="Vlož YouTube URL (https://youtube.com/watch?v=...) nebo přímý audio stream URL..."
+                :placeholder="t('ui.queue.url_placeholder')"
                 autocomplete="off"
                 @keydown.enter.prevent="submitUrl(null)"
             />
             <button class="btn btn-primary" :disabled="resolving" @click="submitUrl(null)">
-                {{ resolving ? 'Načítám...' : '+ Do fronty' }}
+                {{ resolving ? t('ui.queue.loading') : t('ui.queue.add_queue') }}
             </button>
-            <button class="btn btn-deck-a" :disabled="resolving" @click="submitUrl('A')">Načíst A</button>
-            <button class="btn btn-deck-b" :disabled="resolving" @click="submitUrl('B')">Načíst B</button>
+            <button class="btn btn-deck-a" :disabled="resolving" @click="submitUrl('A')">{{ t('ui.queue.load_a') }}</button>
+            <button class="btn btn-deck-b" :disabled="resolving" @click="submitUrl('B')">{{ t('ui.queue.load_b') }}</button>
         </div>
 
         <Transition name="tab-fade">
@@ -47,15 +50,15 @@ function submitUrl(targetDeck = null) {
         </Transition>
 
         <div class="queue-header">
-            <div class="queue-title">FRONTA SKLADEB ({{ queue.length }})</div>
+            <div class="queue-title">{{ t('ui.queue.title') }} ({{ queue.length }})</div>
             <button class="btn btn-ghost btn-xs" @click="emit('action', { action: 'clearQueue' })">
-                Vyčistit frontu
+                {{ t('ui.queue.clear') }}
             </button>
         </div>
 
         <div class="queue-list">
             <div v-if="queue.length === 0" class="queue-empty">
-                Fronta je prázdná. Vlož YouTube odkaz nebo přímou audio URL výše.
+                {{ t('ui.queue.empty') }}
             </div>
             <TransitionGroup v-else name="qitem" tag="div" class="queue-items-wrap">
                 <div v-for="(item, idx) in queue" :key="item.id || idx" class="queue-item">

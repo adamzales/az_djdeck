@@ -1,29 +1,38 @@
 # `az_djdeck`
 
-Kompletní FiveM resource pro ESX kombinující **ox_target**, **ox_lib**, **NUI Web Audio Dual-Deck DJ pult**, **multi-room / hybridní interiérovou akustiku**, **in-game Creator (`/djcreator`)**, **admin debug overlay (`/djdebug`)** a **YouTube audio resolver + CORS proxy**.
+> **Jazyk / Language:** [🇨🇿 Česky](#cz-česká-dokumentace) | [🇬🇧 English](#en-english-documentation)
+
+Kompletní FiveM resource pro **ESX** kombinující **ox_target**, **ox_lib**, **Vue 3 Web Audio Dual-Deck DJ pult**, **multi-room / hybridní interiéry**, **in-game Creator (`/djcreator`)**, **admin debug overlay (`/djdebug`)**, **JSON překlady (`locales/*.json`)** a **YouTube audio resolver + CORS proxy**.
+
+Complete FiveM resource for **ESX** combining **ox_target**, **ox_lib**, **Vue 3 Web Audio Dual-Deck DJ console**, **multi-room / hybrid interiors**, **in-game Creator (`/djcreator`)**, **admin debug overlay (`/djdebug`)**, **JSON localization (`locales/*.json`)**, and a **YouTube audio resolver + CORS proxy**.
 
 ---
 
-## Hlavní funkce
+<a id="cz-česká-dokumentace"></a>
+## 🇨🇿 Česká dokumentace
+
+### Hlavní funkce
 
 - **Dual Deck A / B (Web Audio API)** izolovaný per-zone:
   - Každá DJ zóna má vlastní nezávislý Web Audio řetězec (`MediaElementAudioSourceNode` → 3-pásmový EQ `lowshelf/peaking/highshelf` → `channelGain` → equal-power `crossfadeGain` → `masterGain` → `spatialGain` → `StereoPannerNode` → `AnalyserNode`).
   - Více klubů / zón může hrát současně bez vzájemného přepisování nebo kolizí uzlů.
 - **Auto-crossfade & fronta skladeb**:
   - Serverem řízený automatický plynulý crossfade před koncem skladby na druhý deck (`0–20 s`) a automatické posouvání fronty.
-  - Ruční ovládání Play/Pause/Cue/Stop/Seek, 3-pásmový EQ (`-12 dB` až `+12 dB`), master volume, crossfader, pořadí fronty.
+  - Plné ovládání Play/Pause/Cue/Stop/Seek, 3-pásmový EQ (`-12 dB` až `+12 dB`), master volume, crossfader, pořadí fronty.
 - **Multi-room & hybridní interiéry (`interior`, `3d`, `hybrid`)**:
   - Každá zóna podporuje pole místností `rooms` (`label`, `coords`, `radius`, `gain`, volitelně `bucket` a `interiorId` přes `GetInteriorFromEntity`).
   - Volitelný `outdoor` 3D bod (`enabled`, `coords`, `maxDistance`, `maxGain`, `bucket`) pro realistický únik zvuku před vchodem klubu.
-  - Klient průběžně vyhodnocuje všechny platné místnosti i outdoor bod, vybírá **nejvyšší aktuální gain**, plynule ho rampuje do NUI a odesílá telemetrii (režim, název místnosti, vzdálenost, gain, pan, bucket, interiorId).
-- **In-game Creator (`/djcreator`) & Debug Overlay (`/djdebug`)**:
+  - Klient průběžně vyhodnocuje všechny platné místnosti i outdoor bod, vybírá **nejvyšší aktuální gain**, plynule ho rampuje do NUI a odesílá telemetrii.
+- **In-game Vue 3 Creator (`/djcreator`) & Debug Overlay (`/djdebug`)**:
   - Oddělená kontrola admin oprávnění (`Config.AdminGroups` nebo ACE `az_djdeck.admin`) nezávislá na DJ jobu.
-  - Automatické načtení živého serverového `bucket`u (`GetPlayerRoutingBucket`), klientského `interiorId` (`GetInteriorFromEntity`), `roomKey` (`GetRoomKeyFromEntity` s fallbackem), `coords` a `heading` a jejich předvyplnění v `ox_lib` dialozích.
-  - Perzistence do `data/zones.json` přes `LoadResourceFile`/`SaveResourceFile` sloučená s výchozími zónami v `config.lua` + živý broadcast `az_djdeck:syncZones` a bezpečná přestavba `ox_target` box zón (`removeZone`).
+  - Automatické načtení živého serverového `bucket`u (`GetPlayerRoutingBucket`), klientského `interiorId`, `roomKey`, `coords` a `heading` a jejich jednoklikové použití nebo ruční přepis.
+  - Perzistence do `data/zones.json` přes `LoadResourceFile`/`SaveResourceFile` sloučená s `config.lua` + živý broadcast `az_djdeck:syncZones` a bezpečná přestavba `ox_target` box zón (`removeZone`).
+- **JSON překlady (`locales/*.json`) bez nutnosti rebuildovat UI**:
+  - Výchozí jazyky: `locales/cs.json` a `locales/en.json`.
+  - Přepínání v `config.lua` přes `Config.Locale = 'cs'` (nebo `'en'`).
+  - Jakýkoliv vlastní jazyk stačí přidat jako `locales/<kod>.json` (např. `locales/sk.json` nebo `locales/de.json`) a nastavit `Config.Locale` – přeloží se **Lua server, Lua klient i celé Vue 3 UI** bez nutnosti buildovat frontend.
 
----
-
-## Požadavky (Dependencies)
+### Požadavky (Dependencies)
 
 - **FiveM server** s podporou Lua 5.4 (`cerulean`)
 - [`es_extended`](https://github.com/esx-framework/esx_core)
@@ -33,11 +42,11 @@ Kompletní FiveM resource pro ESX kombinující **ox_target**, **ox_lib**, **NUI
   - **Node.js 18+**
   - **[`yt-dlp`](https://github.com/yt-dlp/yt-dlp)** v `PATH` (pro YouTube URL; přímé MP3/OGG/stream URL fungují i bez `yt-dlp`)
 
----
+### Instalace na FiveM server
 
-## Instalace
+> **Doporučení:** Pro přímé nahrání na server stáhni připravený balíček z **[GitHub Releases](https://github.com/adamzales/az_djdeck/releases)** (obsahuje pouze soubory pro FiveM server bez zdrojáků `web/`). Větev `main` obsahuje navíc i kompletní zdrojové kódy Vue 3 UI ve složce `web/`.
 
-1. Zkopíruj složku `az_djdeck` do `resources/[esx]/az_djdeck` (nebo jiné složky v `resources`).
+1. Rozbal složku `az_djdeck` do `resources/[esx]/az_djdeck`.
 2. Přidej do `server.cfg` (za `es_extended`, `ox_lib` a `ox_target`):
    ```cfg
    ensure ox_lib
@@ -49,8 +58,8 @@ Kompletní FiveM resource pro ESX kombinující **ox_target**, **ox_lib**, **NUI
    add_ace group.admin az_djdeck.admin allow
    ```
 3. Uprav [`config.lua`](config.lua):
-   - Nastav `Config.ResolverEndpoint` na adresu běžícího resolveru.
-   - Nastav `Config.AllowedJobs`, `Config.AdminGroups` a případně výchozí `Config.Zones`.
+   - Nastav `Config.Locale` (`'cs'`, `'en'` nebo vlastní JSON v `locales/`).
+   - Nastav `Config.ResolverEndpoint`, `Config.AllowedJobs`, `Config.AdminGroups` a výchozí `Config.Zones`.
 4. Spusť resolver:
    ```bash
    cd az_djdeck/resolver
@@ -59,93 +68,144 @@ Kompletní FiveM resource pro ESX kombinující **ox_target**, **ox_lib**, **NUI
    npm start
    ```
 
-> **Poznámka k produkčnímu nasazení resolveru:**
-> Pokud server běží na VPS/dedikovaném stroji a hráči se připojují z internetu, musí být adresa vrácená v `streamUrl` dostupná z počítačů hráčů! Nastav proto proměnnou `PUBLIC_BASE_URL` (např. `https://dj.tvujserver.cz` nebo `http://<IP_SERVERU>:3010`) a v `config.lua` nastav odpovídající `Config.ResolverEndpoint`.
-
----
-
-## Ovládání ve hře
+### Ovládání ve hře
 
 | Akce / Příkaz | Oprávnění | Popis |
 |---|---|---|
-| `ox_target` na DJ pultu | `Config.AllowedJobs` / per-zone `jobs` (nebo admin při `Config.AllowAdminsAsDJ`) | Otevře NUI Web Audio DJ Deck |
+| `ox_target` na DJ pultu | `Config.AllowedJobs` / per-zone `jobs` (nebo admin při `Config.AllowAdminsAsDJ`) | Otevře Vue 3 Web Audio DJ Deck |
 | `ESC` / tlačítko `✕` | kdokoliv s otevřeným UI | Zavře NUI bez zastavení hudby |
-| `/djcreator` | `Config.AdminGroups` nebo ACE `az_djdeck.admin` | Otevře Vue 3 Creator pro zóny, místnosti, outdoor body a pulty (`/djcreator ox` pro klasické `ox_lib` menu) |
-| `/djdebug` | `Config.AdminGroups` nebo ACE `az_djdeck.admin` | Zapne/vypne Vue 3 debug HUD overlay + 3D vizualizaci místností, outdoor bodů a pultů |
+| `/djcreator` | `Config.AdminGroups` nebo ACE `az_djdeck.admin` | Otevře Vue 3 Creator (`/djcreator ox` pro klasické `ox_lib` menu) |
+| `/djdebug` | `Config.AdminGroups` nebo ACE `az_djdeck.admin` | Zapne/vypne Vue 3 debug HUD overlay + 3D markery místností |
+
+### Vývoj Vue 3 UI (pouze větev `main`)
+
+```bash
+cd az_djdeck/web
+npm install
+npm run dev      # Živý dev náhled s HMR + přepínačem pohledů a CZ/EN jazyka
+npm run build    # Sestaví produkční NUI bundle do ../html/
+```
+
+### Známá omezení a rizika
+
+1. **YouTube ToS, expirace URL a rate-limity (Resolver)** – stahování/proxování YouTube streamů může porušovat YouTube ToS a autorská práva; upstream URL expirují a IP datových center mohou dostávat HTTP 429 / anti-bot ověření.
+2. **Časový drift mezi hráči** – HTML5 `<audio>` streamuje nezávisle na každém klientovi; server drží referenční čas a NUI dosynchronizuje při odchylce nad `Config.SyncDriftThresholdSec` (`2.0 s`).
+3. **CEF Autoplay politika** – prohlížeč v FiveM může držet `AudioContext` ve stavu `suspended` do první interakce; v NUI je pro tyto případy tlačítko **Aktivovat zvuk**.
 
 ---
 
-## Akustické režimy zón
+<a id="en-english-documentation"></a>
+## 🇬🇧 English Documentation
 
-1. **`interior`**
-   - Vyhodnocuje pouze pole `rooms` (`outdoor` se ignoruje).
-   - Každá místnost kontroluje `bucket` (pokud je nastaven), `interiorId` (pokud je `> 0`) a vzdálenost vůči `radius`.
-   - Uvnitř prvních 85 % poloměru drží plný `room.gain`, na okraji (85–100 %) plynule sjíždí k `0.0`.
-2. **`3d`**
-   - Vyhodnocuje `rooms` i volitelný `outdoor` pomocí 3D útlumu vzdáleností (`(1 - dist/maxDist)^1.6`) a stereo panningu podle orientace kamery.
-3. **`hybrid`**
-   - `rooms` fungují v interiérovém režimu (čistý klubový zvuk v místnostech).
-   - `outdoor` funguje v 3D režimu před vchodem (únik zvuku na ulici se stereo panningem).
-   - Klient vždy zvolí nejvyšší platný gain ze všech zdrojů a plynule ho rampuje.
+### Key Features
 
----
+- **Per-Zone Isolated Dual Deck A / B (Web Audio API)**:
+  - Each DJ zone owns an isolated Web Audio chain (`MediaElementAudioSourceNode` → 3-band EQ `lowshelf/peaking/highshelf` → `channelGain` → equal-power `crossfadeGain` → `masterGain` → `spatialGain` → `StereoPannerNode` → `AnalyserNode`).
+  - Multiple clubs/stages can play simultaneously without overwriting or interfering with each other.
+- **Auto-Crossfade & Track Queue**:
+  - Server-authoritative auto-crossfade before a track ends (`0–20 s`) and automatic queue advancement.
+  - Full transport controls (Play/Pause/Cue/Stop/Seek), 3-band EQ (`-12 dB` to `+12 dB`), master volume, crossfader, queue reordering.
+- **Multi-Room & Hybrid Interiors (`interior`, `3d`, `hybrid`)**:
+  - Each zone supports a `rooms` array (`label`, `coords`, `radius`, `gain`, optional `bucket` and `interiorId` via `GetInteriorFromEntity`).
+  - Optional `outdoor` 3D bleed emitter (`enabled`, `coords`, `maxDistance`, `maxGain`, `bucket`) for realistic club bass bleed outside the entrance.
+  - Client selects the highest active gain across all valid rooms and outdoor emitters, smoothly ramps it into Web Audio, and sends live telemetry.
+- **In-Game Vue 3 Creator (`/djcreator`) & Debug Overlay (`/djdebug`)**:
+  - Admin permission check (`Config.AdminGroups` or ACE `az_djdeck.admin`) separated from DJ jobs.
+  - Automatically fetches live server `bucket` (`GetPlayerRoutingBucket`), client `interiorId`, `roomKey`, `coords`, and `heading` for one-click assignment or manual override.
+  - Saves zones to `data/zones.json` via `LoadResourceFile`/`SaveResourceFile`, merges with `config.lua`, broadcasts `az_djdeck:syncZones`, and cleanly rebuilds `ox_target` box zones with `removeZone`.
+- **JSON Localization (`locales/*.json`) — Zero Rebuild Required**:
+  - Ships with `locales/cs.json` and `locales/en.json`.
+  - Switch language via `Config.Locale = 'en'` in `config.lua`.
+  - Drop any new `locales/<code>.json` (e.g. `de.json`, `pl.json`, `fr.json`) and set `Config.Locale` — **both Lua (server & client) and the entire Vue 3 NUI** load it automatically at runtime without rebuilding the frontend.
 
-## Struktura souborů
+### Dependencies
+
+- **FiveM server** with Lua 5.4 (`cerulean`)
+- [`es_extended`](https://github.com/esx-framework/esx_core)
+- [`ox_lib`](https://github.com/overextended/ox_lib)
+- [`ox_target`](https://github.com/overextended/ox_target)
+- For the audio resolver (`resolver/server.js`):
+  - **Node.js 18+**
+  - **[`yt-dlp`](https://github.com/yt-dlp/yt-dlp)** in `PATH` (for YouTube URLs; direct MP3/OGG/stream URLs work without `yt-dlp`)
+
+### Server Installation
+
+> **Tip:** Download the ready-to-deploy server archive from **[GitHub Releases](https://github.com/adamzales/az_djdeck/releases)** (contains only FiveM server runtime files without `web/` source files). The `main` branch includes the full Vue 3 UI source code in `web/`.
+
+1. Place the `az_djdeck` folder into `resources/[esx]/az_djdeck`.
+2. Add to your `server.cfg` (after `es_extended`, `ox_lib`, and `ox_target`):
+   ```cfg
+   ensure ox_lib
+   ensure ox_target
+   ensure es_extended
+   ensure az_djdeck
+
+   # Optional ACE permission for /djcreator and /djdebug (in addition to ESX admin groups)
+   add_ace group.admin az_djdeck.admin allow
+   ```
+3. Edit [`config.lua`](config.lua):
+   - Set `Config.Locale = 'en'` (or `'cs'` / custom locale).
+   - Configure `Config.ResolverEndpoint`, `Config.AllowedJobs`, `Config.AdminGroups`, and default `Config.Zones`.
+4. Start the resolver:
+   ```bash
+   cd az_djdeck/resolver
+   # Optional environment variables:
+   # PORT=3010 PUBLIC_BASE_URL=https://dj.yourserver.com YTDLP_BIN=yt-dlp
+   npm start
+   ```
+
+> **Production Resolver Note:** When hosting on a public server, set `PUBLIC_BASE_URL` to a URL reachable from player clients (e.g. `https://dj.yourserver.com`) and point `Config.ResolverEndpoint` to it so `<audio>` elements in FiveM CEF can stream `/stream/:token` with CORS headers.
+
+### In-Game Commands
+
+| Action / Command | Permission | Description |
+|---|---|---|
+| `ox_target` on DJ booth | `Config.AllowedJobs` / per-zone `jobs` (or admin when `Config.AllowAdminsAsDJ` is true) | Opens the Vue 3 Web Audio DJ Deck |
+| `ESC` / `✕` button | Anyone with UI open | Closes NUI without stopping audio |
+| `/djcreator` | `Config.AdminGroups` or ACE `az_djdeck.admin` | Opens the Vue 3 Creator (`/djcreator ox` opens the classic `ox_lib` menu) |
+| `/djdebug` | `Config.AdminGroups` or ACE `az_djdeck.admin` | Toggles the Vue 3 debug HUD overlay + 3D room/outdoor markers |
+
+### Building Vue 3 UI from Source (`main` branch)
+
+```bash
+cd az_djdeck/web
+npm install
+npm run dev      # Live dev preview with HMR, view switcher & CZ/EN toggle
+npm run build    # Compiles production NUI bundle into ../html/
+```
+
+### Repository Structure
 
 ```text
 az_djdeck/
 ├── fxmanifest.lua
 ├── config.lua
-├── README.md
+├── README.md                  # CZ + EN documentation
+├── shared/
+│   └── locale.lua             # Runtime JSON locale loader (Lua + NUI bridge)
+├── locales/
+│   ├── cs.json                # Czech translation
+│   └── en.json                # English translation
 ├── data/
-│   └── zones.json
+│   └── zones.json             # Persisted Creator zones
 ├── server/
 │   ├── creator.lua
 │   └── main.lua
 ├── client/
 │   ├── main.lua
 │   └── creator.lua
-├── html/                      # Sestavený produkční Vue 3 build (Vite -> IIFE)
+├── html/                      # Compiled production Vue 3 NUI bundle
 │   ├── index.html
 │   ├── dj.css
 │   └── dj.js
-├── web/                       # Zdrojové soubory Vue 3 UI (Vite + SFC)
-│   ├── package.json
-│   ├── vite.config.js
-│   ├── index.html
-│   └── src/
-│       ├── main.js
-│       ├── App.vue
-│       ├── audio/AudioManager.js
-│       ├── services/nui.js
-│       ├── styles/base.css
-│       └── components/
-│           ├── DjDeckConsole.vue
-│           ├── TelemetryBar.vue
-│           ├── DeckPanel.vue
-│           ├── CenterMixer.vue
-│           ├── QueuePanel.vue
-│           ├── CreatorPanel.vue
-│           └── DebugOverlay.vue
+├── web/                       # Vue 3 + Vite source code (on main branch only, omitted from release zip)
 └── resolver/
     ├── package.json
     └── server.js
 ```
 
----
+### Known Limitations & Risks
 
-## Známá omezení a rizika
-
-1. **YouTube ToS, expirace URL a rate-limity (Resolver)**
-   - Stahování / proxování YouTube audio streamů může porušovat YouTube Terms of Service a autorská práva.
-   - YouTube může blokovat IP adresy datových center (HTTP 429 / požadavek na přihlášení), podepsané stream URL po několika hodinách expirují a `yt-dlp` je nutné pravidelně aktualizovat.
-   - Proxování streamů přes `/stream/:token` spotřebovává odchozí šířku pásma resolveru podle počtu posluchačů.
-2. **Časový drift mezi hráči**
-   - Každý klient přehrává HTML5 `<audio>` stream nezávisle přes vlastní síťové připojení (různý buffering a latence).
-   - Skript drží autoritativní čas na serveru a jemně dosynchronizuje pozici při odchylce větší než `Config.SyncDriftThresholdSec` (výchozí `2.0 s`), nelze však garantovat synchronizaci na milisekundy (beat-perfect sync mezi dvěma počítači).
-3. **CEF Autoplay politika**
-   - FiveM CEF může při prvním spuštění držet `AudioContext` ve stavu `suspended` nebo blokovat `audio.play()` bez uživatelské interakce.
-   - NUI automaticky volá `AudioContext.resume()` při otevření pultu a zobrazuje tlačítko **Aktivovat zvuk**, pokud prohlížeč přehrávání pozastavil; posluchači, kteří ještě nikdy neklikli v NUI, mohou v některých sestaveních FiveM vyžadovat první uživatelskou interakci.
-4. **Velké MLO a přechodové interiéry**
-   - Pokud má MLO více pod-místností se stejným `interiorId`, doporučujeme rozdělit klub do více `rooms` s různým `radius` a `gain` (např. Hlavní parket `1.0`, VIP `0.70`, Chodba `0.40`).
-   - Při smazání výchozí zóny z `config.lua` v Creatoru se do `data/zones.json` zapíše tombstone (`{ "__deleted": true }`), aby se zóna po restartu nevrátila.
+1. **YouTube ToS, URL Expiration & Rate Limits (Resolver)** – extracting/proxying YouTube streams may violate YouTube ToS and copyright laws; signed stream URLs expire and datacenter IPs may encounter HTTP 429 or bot checks. Keep `yt-dlp` up to date or use self-hosted/licensed streams.
+2. **Client Playback Drift** – each player streams HTML5 `<audio>` independently over their own connection; the server maintains authoritative time and clients gently resync when drift exceeds `Config.SyncDriftThresholdSec` (`2.0 s`), though beat-perfect millisecond sync across machines is not guaranteed.
+3. **CEF Autoplay Policy** – FiveM CEF may suspend `AudioContext` until first user interaction; the UI automatically resumes on open and exposes an **Enable Audio** button whenever suspended.

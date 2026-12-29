@@ -1,5 +1,8 @@
 Config = {}
 
+-- Aktivní jazyk překladu (odpovídá souboru locales/<jazyk>.json, např. 'cs' nebo 'en')
+Config.Locale = 'cs'
+
 -- Zapne dodatečné logování do konzole
 Config.Debug = false
 

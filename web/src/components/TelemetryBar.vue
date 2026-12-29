@@ -1,5 +1,8 @@
 <script setup>
 import { computed } from 'vue';
+import { useI18n } from '../services/i18n.js';
+
+const { t } = useI18n();
 
 const props = defineProps({
     zone: { type: Object, default: null },
@@ -12,9 +15,9 @@ const emit = defineEmits(['unlock-audio', 'close']);
 
 const modeLabel = computed(() => String(props.telemetry?.mode || props.zone?.mode || 'hybrid').toUpperCase());
 const roomDisplay = computed(() => {
-    if (!props.telemetry) return 'Mimo dosah';
-    const prefix = props.telemetry.sourceType === 'outdoor' ? 'Outdoor: ' : '';
-    return `${prefix}${props.telemetry.roomLabel || 'Mimo dosah'}`;
+    if (!props.telemetry) return t('common.out_of_range');
+    const prefix = props.telemetry.sourceType === 'outdoor' ? t('ui.telemetry.outdoor_prefix') : '';
+    return `${prefix}${props.telemetry.roomLabel || t('common.out_of_range')}`;
 });
 const distanceDisplay = computed(() => {
     const d = props.telemetry?.distance;
@@ -37,27 +40,27 @@ const bucketIntDisplay = computed(() => `${props.telemetry?.bucket ?? 0} / ${pro
 
         <div class="telemetry-bar">
             <div class="tele-pill">
-                <span class="tele-label">REŽIM</span>
+                <span class="tele-label">{{ t('ui.telemetry.mode') }}</span>
                 <span class="tele-value badge-mode">{{ modeLabel }}</span>
             </div>
             <div class="tele-pill">
-                <span class="tele-label">MÍSTNOST / ZDROJ</span>
+                <span class="tele-label">{{ t('ui.telemetry.room_source') }}</span>
                 <span class="tele-value">{{ roomDisplay }}</span>
             </div>
             <div class="tele-pill">
-                <span class="tele-label">VZDÁLENOST</span>
+                <span class="tele-label">{{ t('ui.telemetry.distance') }}</span>
                 <span class="tele-value mono">{{ distanceDisplay }}</span>
             </div>
             <div class="tele-pill">
-                <span class="tele-label">GAIN</span>
+                <span class="tele-label">{{ t('ui.telemetry.gain') }}</span>
                 <span class="tele-value mono accent-green">{{ gainPct }}</span>
             </div>
             <div class="tele-pill">
-                <span class="tele-label">PAN</span>
+                <span class="tele-label">{{ t('ui.telemetry.pan') }}</span>
                 <span class="tele-value mono">{{ panDisplay }}</span>
             </div>
             <div class="tele-pill">
-                <span class="tele-label">BUCKET / INT</span>
+                <span class="tele-label">{{ t('ui.telemetry.bucket_int') }}</span>
                 <span class="tele-value mono">{{ bucketIntDisplay }}</span>
             </div>
         </div>
@@ -66,12 +69,12 @@ const bucketIntDisplay = computed(() => `${props.telemetry?.bucket ?? 0} / ${pro
             <button
                 v-if="audioSuspended"
                 class="btn btn-warning pulse-unlock"
-                title="Klikni pro povolení zvuku v CEF"
+                :title="t('ui.telemetry.unlock_title')"
                 @click="emit('unlock-audio')"
             >
-                🔊 Aktivovat zvuk
+                🔊 {{ t('ui.telemetry.unlock_audio') }}
             </button>
-            <button class="btn btn-close" title="Zavřít (ESC)" @click="emit('close')">✕</button>
+            <button class="btn btn-close" :title="t('common.close')" @click="emit('close')">✕</button>
         </div>
     </header>
 </template>

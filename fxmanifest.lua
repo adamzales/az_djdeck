@@ -12,6 +12,7 @@ ui_page 'html/index.html'
 shared_scripts {
     '@ox_lib/init.lua',
     'config.lua',
+    'shared/locale.lua',
 }
 
 client_scripts {
@@ -28,6 +29,7 @@ files {
     'html/index.html',
     'html/dj.css',
     'html/dj.js',
+    'locales/*.json',
 }
 
 dependencies {

@@ -69,10 +69,10 @@ for zoneId in pairs(DJServer.Zones) do
 end
 
 function DJServer.CanUseDJ(src, zoneId)
-    if not src or src <= 0 then return false, 'Neplatný hráč.' end
+    if not src or src <= 0 then return false, Locale.T('server.invalid_player') end
 
     local zone = DJServer.Zones[zoneId]
-    if not zone then return false, 'DJ zóna neexistuje.' end
+    if not zone then return false, Locale.T('server.zone_not_found') end
 
     if Config.AllowAdminsAsDJ and DJServer.IsAdmin(src) then
         return true
@@ -80,17 +80,17 @@ function DJServer.CanUseDJ(src, zoneId)
 
     local xPlayer = ESX.GetPlayerFromId(src)
     if not xPlayer or not xPlayer.job then
-        return false, 'Nepodařilo se ověřit ESX job.'
+        return false, Locale.T('server.esx_job_error')
     end
 
     local allowedJobs = (type(zone.jobs) == 'table' and next(zone.jobs) ~= nil) and zone.jobs or Config.AllowedJobs
     local reqGrade = allowedJobs[xPlayer.job.name]
     if reqGrade == nil then
-        return false, 'Nemáš povolený DJ job pro tento pult.'
+        return false, Locale.T('server.job_not_allowed')
     end
 
     if (tonumber(xPlayer.job.grade) or 0) < reqGrade then
-        return false, ('Vyžadován minimální grade %d.'):format(reqGrade)
+        return false, Locale.T('server.grade_required', reqGrade)
     end
 
     return true
@@ -273,30 +273,30 @@ end)
 -- Resolve YouTube / stream URL přes Config.ResolverEndpoint a zařazení do fronty / načtení na deck
 lib.callback.register('az_djdeck:resolveAndAdd', function(source, payload)
     if type(payload) ~= 'table' then
-        return { ok = false, message = 'Neplatný požadavek.' }
+        return { ok = false, message = Locale.T('server.invalid_request') }
     end
 
     local zoneId = payload.zoneId
     local allowed, reason = DJServer.CanUseDJ(source, zoneId)
     if not allowed then
-        return { ok = false, message = reason or 'Nedostatečné oprávnění.' }
+        return { ok = false, message = reason or Locale.T('notify.no_dj_permission') }
     end
 
     local url = tostring(payload.url or ''):gsub('^%s+', ''):gsub('%s+$', '')
     if not url:match('^https?://') then
-        return { ok = false, message = 'Zadej platnou URL začínající http:// nebo https://.' }
+        return { ok = false, message = Locale.T('server.invalid_url') }
     end
 
     local state = DJServer.EnsureZoneState(zoneId)
     if not state then
-        return { ok = false, message = 'DJ zóna nebyla nalezena.' }
+        return { ok = false, message = Locale.T('server.zone_not_found') }
     end
 
     local targetDeck = payload.targetDeck
     if targetDeck ~= 'A' and targetDeck ~= 'B' then
         targetDeck = nil
         if #state.queue >= Config.Limits.maxQueueLength then
-            return { ok = false, message = ('Fronta je plná (max %d skladeb).'):format(Config.Limits.maxQueueLength) }
+            return { ok = false, message = Locale.T('server.queue_full', Config.Limits.maxQueueLength) }
         end
     end
 
@@ -309,7 +309,7 @@ lib.callback.register('az_djdeck:resolveAndAdd', function(source, payload)
     SetTimeout(Config.ResolverTimeoutMs or 15000, function()
         if not settled then
             settled = true
-            p:resolve({ ok = false, message = 'Vypršel časový limit resolveru.' })
+            p:resolve({ ok = false, message = Locale.T('server.resolver_timeout') })
         end
     end)
 
@@ -320,7 +320,7 @@ lib.callback.register('az_djdeck:resolveAndAdd', function(source, payload)
             settled = true
 
             if statusCode ~= 200 or not responseBody or responseBody == '' then
-                local errMsg = ('Resolver vrátil chybu (HTTP %s).'):format(tostring(statusCode))
+                local errMsg = Locale.T('server.resolver_http_error', tostring(statusCode))
                 if responseBody and responseBody ~= '' then
                     local okJson, parsedErr = pcall(json.decode, responseBody)
                     if okJson and type(parsedErr) == 'table' and parsedErr.error then
@@ -333,14 +333,14 @@ lib.callback.register('az_djdeck:resolveAndAdd', function(source, payload)
 
             local okJson, data = pcall(json.decode, responseBody)
             if not okJson or type(data) ~= 'table' or not data.streamUrl then
-                p:resolve({ ok = false, message = 'Resolver vrátil neplatnou odpověď bez streamUrl.' })
+                p:resolve({ ok = false, message = Locale.T('server.resolver_invalid_response') })
                 return
             end
 
             local track = {
                 id = nextTrackId(),
-                title = tostring(data.title or 'Neznámá skladba'),
-                author = tostring(data.author or 'Neznámý interpret'),
+                title = tostring(data.title or Locale.T('common.unknown_track')),
+                author = tostring(data.author or Locale.T('common.unknown_artist')),
                 url = url,
                 streamUrl = tostring(data.streamUrl),
                 duration = math.max(0.0, tonumber(data.duration) or 0.0),
@@ -368,8 +368,8 @@ lib.callback.register('az_djdeck:resolveAndAdd', function(source, payload)
             p:resolve({
                 ok = true,
                 message = targetDeck
-                    and ('Načteno na Deck %s: %s'):format(targetDeck, track.title)
-                    or ('Přidáno do fronty: %s'):format(track.title),
+                    and Locale.T('server.loaded_to_deck', targetDeck, track.title)
+                    or Locale.T('server.added_to_queue', track.title),
                 track = track,
             })
         end,

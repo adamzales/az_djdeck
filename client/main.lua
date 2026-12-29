@@ -112,7 +112,7 @@ function DJClient.EvaluateZoneAudio(zone, playerCoords, camRight, playerInterior
     local mode = zone.mode or 'hybrid'
     local bestGain = 0.0
     local bestPan = 0.0
-    local bestLabel = 'Mimo dosah'
+    local bestLabel = Locale.T('common.out_of_range')
     local bestSourceType = 'none'
     local bestDist = 9999.0
     local nearestDist = 9999.0
@@ -205,6 +205,8 @@ local function pushFullSyncToNui()
     if not DJClient.NuiReady then return end
     SendNUIMessage({
         type = 'initAll',
+        locale = Locale.GetCode(),
+        strings = Locale.GetAll(),
         zones = DJClient.Zones,
         states = DJClient.ZoneStates,
         telemetry = DJClient.ZoneTelemetry,
@@ -217,15 +219,15 @@ end
 function DJClient.OpenDeckUI(zoneId)
     local zone = DJClient.Zones[zoneId]
     if not zone then
-        lib.notify({ title = 'DJ Deck', description = 'Tato DJ zóna již neexistuje.', type = 'error' })
+        lib.notify({ title = Locale.T('notify.dj_title'), description = Locale.T('notify.zone_missing'), type = 'error' })
         return
     end
 
     local perm = lib.callback.await('az_djdeck:canUseDeck', false, zoneId)
     if not perm or not perm.allowed then
         lib.notify({
-            title = 'DJ Deck',
-            description = (perm and perm.reason) or 'Nemáš oprávnění ovládat tento DJ pult.',
+            title = Locale.T('notify.dj_title'),
+            description = (perm and perm.reason) or Locale.T('notify.no_dj_permission'),
             type = 'error',
         })
         return
@@ -237,6 +239,8 @@ function DJClient.OpenDeckUI(zoneId)
 
     SendNUIMessage({
         type = 'openUI',
+        locale = Locale.GetCode(),
+        strings = Locale.GetAll(),
         zoneId = zoneId,
         zone = zone,
         state = DJClient.ZoneStates[zoneId],
@@ -274,11 +278,11 @@ end)
 
 RegisterNUICallback('resolveAndAdd', function(data, cb)
     if type(data) ~= 'table' or not data.zoneId then
-        cb({ ok = false, message = 'Neplatný požadavek.' })
+        cb({ ok = false, message = Locale.T('server.invalid_request') })
         return
     end
     local result = lib.callback.await('az_djdeck:resolveAndAdd', false, data)
-    cb(result or { ok = false, message = 'Server neodpověděl.' })
+    cb(result or { ok = false, message = Locale.T('server.no_server_response') })
 end)
 
 RegisterNUICallback('deckEnded', function(data, cb)

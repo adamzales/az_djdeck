@@ -85,7 +85,7 @@ function DJClient.RebuildTargets()
                         {
                             name = 'az_djdeck_open_' .. zoneId,
                             icon = 'fa-solid fa-compact-disc',
-                            label = ('Otevřít DJ pult (%s)'):format(zone.label or zoneId),
+                            label = Locale.T('target.open_booth', zone.label or zoneId),
                             distance = dist,
                             onSelect = function()
                                 DJClient.OpenDeckUI(zoneId)
@@ -116,8 +116,8 @@ local function fetchAdminSnapshot()
     local ctx = lib.callback.await('az_djdeck:creator:getContext', false)
     if not ctx or not ctx.allowed then
         lib.notify({
-            title = 'DJ Creator',
-            description = 'Nemáš administrátorské oprávnění (ESX group nebo ACE).',
+            title = Locale.T('notify.creator_title'),
+            description = Locale.T('notify.no_admin_permission'),
             type = 'error',
         })
         return nil
@@ -861,6 +861,8 @@ local function openVueCreatorUI()
     SetNuiFocus(true, true)
     SendNUIMessage({
         type = 'openCreator',
+        locale = Locale.GetCode(),
+        strings = Locale.GetAll(),
         zones = DJClient.Zones,
         snapshot = snap,
         debugEnabled = DebugOverlayEnabled,
@@ -917,7 +919,7 @@ RegisterNUICallback('creator:teleportToBooth', function(data, cb)
     local c = type(data) == 'table' and data.coords or nil
     if type(c) == 'table' and c.x and c.y and c.z then
         SetEntityCoords(PlayerPedId(), tonumber(c.x), tonumber(c.y), tonumber(c.z), false, false, false, false)
-        lib.notify({ title = 'DJ Creator', description = 'Teleportováno k DJ pultu.', type = 'inform' })
+        lib.notify({ title = Locale.T('notify.creator_title'), description = Locale.T('notify.teleported_to_booth'), type = 'inform' })
     end
     cb({ ok = true })
 end)
@@ -1047,8 +1049,8 @@ RegisterCommand(Config.DebugCommand or 'djdebug', function()
     local ctx = lib.callback.await('az_djdeck:creator:getContext', false)
     if not ctx or not ctx.allowed then
         lib.notify({
-            title = 'DJ Debug',
-            description = 'Příkaz /djdebug je dostupný pouze pro administrátory.',
+            title = Locale.T('notify.debug_title'),
+            description = Locale.T('notify.debug_admin_only'),
             type = 'error',
         })
         return
@@ -1058,8 +1060,8 @@ RegisterCommand(Config.DebugCommand or 'djdebug', function()
     DJClient.RebuildTargets()
 
     lib.notify({
-        title = 'DJ Debug',
-        description = DebugOverlayEnabled and 'Debug overlay zapnut.' or 'Debug overlay vypnut.',
+        title = Locale.T('notify.debug_title'),
+        description = DebugOverlayEnabled and Locale.T('notify.debug_enabled') or Locale.T('notify.debug_disabled'),
         type = DebugOverlayEnabled and 'success' or 'inform',
     })
 

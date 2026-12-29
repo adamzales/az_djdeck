@@ -1,6 +1,9 @@
 <script setup>
 import { computed } from 'vue';
 import { clamp } from '../services/nui.js';
+import { useI18n } from '../services/i18n.js';
+
+const { t } = useI18n();
 
 const props = defineProps({
     data: { type: Object, required: true },
@@ -15,13 +18,13 @@ const panLeftPct = computed(() => ((panVal.value + 1) / 2) * 100);
     <aside class="debug-overlay">
         <div class="debug-head">
             <span class="dot"></span>
-            <span>AZ_DJDECK DEBUG</span>
-            <span class="tag mono">LIVE</span>
+            <span>{{ t('ui.debug.title') }}</span>
+            <span class="tag mono">{{ t('ui.debug.live') }}</span>
         </div>
 
         <div class="debug-grid mono">
             <div class="kv">
-                <span class="k">COORDS</span>
+                <span class="k">{{ t('ui.debug.coords') }}</span>
                 <span class="v">
                     {{ Number(data.snapshot?.coords?.x || 0).toFixed(2) }},
                     {{ Number(data.snapshot?.coords?.y || 0).toFixed(2) }},
@@ -30,20 +33,20 @@ const panLeftPct = computed(() => ((panVal.value + 1) / 2) * 100);
             </div>
             <div class="kv-row">
                 <div class="kv">
-                    <span class="k">HEADING</span>
+                    <span class="k">{{ t('ui.debug.heading') }}</span>
                     <span class="v">{{ Number(data.snapshot?.heading || 0).toFixed(1) }}°</span>
                 </div>
                 <div class="kv">
-                    <span class="k">BUCKET</span>
+                    <span class="k">{{ t('ui.debug.bucket') }}</span>
                     <span class="v c-warn">{{ data.snapshot?.bucket ?? 0 }}</span>
                 </div>
                 <div class="kv">
-                    <span class="k">INTERIOR</span>
+                    <span class="k">{{ t('ui.debug.interior') }}</span>
                     <span class="v c-green">{{ data.snapshot?.interiorId ?? 0 }}</span>
                 </div>
             </div>
             <div class="kv">
-                <span class="k">ROOM KEY</span>
+                <span class="k">{{ t('ui.debug.room_key') }}</span>
                 <span class="v">{{ data.snapshot?.roomKey ?? 0 }}</span>
             </div>
         </div>
@@ -56,16 +59,16 @@ const panLeftPct = computed(() => ((panVal.value + 1) / 2) * 100);
                 <span class="mode-badge mono">{{ String(data.telemetry.mode || 'hybrid').toUpperCase() }}</span>
             </div>
             <div class="zone-sub">
-                Zdroj: <strong>{{ data.telemetry.roomLabel || 'Mimo dosah' }}</strong>&#32;<span class="muted">({{ data.telemetry.sourceType || 'none' }})</span>
+                {{ t('ui.debug.source') }} <strong>{{ data.telemetry.roomLabel || t('common.out_of_range') }}</strong>&#32;<span class="muted">({{ data.telemetry.sourceType || 'none' }})</span>
             </div>
             <div class="zone-sub mono">
-                Vzdálenost:
+                {{ t('ui.debug.distance') }}
                 <strong>{{ data.telemetry.distance >= 0 ? `${data.telemetry.distance.toFixed(2)} m` : '--' }}</strong>
             </div>
 
             <div class="meter-row">
                 <div class="meter-head mono">
-                    <span>GAIN</span>
+                    <span>{{ t('ui.debug.gain') }}</span>
                     <span class="c-green">{{ gainPct }}%</span>
                 </div>
                 <div class="bar-track">
@@ -75,7 +78,7 @@ const panLeftPct = computed(() => ((panVal.value + 1) / 2) * 100);
 
             <div class="meter-row">
                 <div class="meter-head mono">
-                    <span>STEREO PAN (L / R)</span>
+                    <span>{{ t('ui.debug.pan') }}</span>
                     <span>{{ panVal.toFixed(2) }}</span>
                 </div>
                 <div class="pan-track">
@@ -84,7 +87,7 @@ const panLeftPct = computed(() => ((panVal.value + 1) / 2) * 100);
                 </div>
             </div>
         </div>
-        <div v-else class="muted">Žádná DJ zóna v dosahu</div>
+        <div v-else class="muted">{{ t('ui.debug.no_zone') }}</div>
     </aside>
 </template>
 

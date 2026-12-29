@@ -1,5 +1,8 @@
 <script setup>
 import { computed, reactive, ref, watch } from 'vue';
+import { useI18n } from '../services/i18n.js';
+
+const { t } = useI18n();
 
 const props = defineProps({
     zones: { type: Object, default: () => ({}) },
@@ -135,7 +138,7 @@ function startNewZone() {
     const iid = props.snapshot?.interiorId ?? 0;
 
     draft.id = '';
-    draft.label = 'Nový klub';
+    draft.label = t('ui.creator.new_zone_default');
     draft.mode = 'hybrid';
     draft.source = 'new';
     draft.jobsText = '';
@@ -149,7 +152,7 @@ function startNewZone() {
         {
             _uid: roomUidSeq++,
             id: 'main_room',
-            label: 'Hlavní místnost',
+            label: t('common.room_default'),
             coords: { ...c },
             radius: 20.0,
             gain: 1.0,
@@ -159,7 +162,7 @@ function startNewZone() {
     ];
     draft.outdoor = {
         enabled: true,
-        label: 'Před vchodem',
+        label: t('common.outdoor_default'),
         coords: { ...c },
         maxDistance: 28.0,
         maxGain: 0.4,
@@ -273,8 +276,8 @@ function confirmDelete() {
                 <div class="header-left">
                     <div class="brand-logo mono">AZ</div>
                     <div>
-                        <div class="title">AZ DJ Deck — Správa zón a interiérů</div>
-                        <div class="sub">az_djdeck • Multi-room • Hybrid 3D • Auto-detekce Routing Bucket & Interior ID</div>
+                        <div class="title">{{ t('ui.creator.title') }}</div>
+                        <div class="sub">{{ t('ui.creator.subtitle') }}</div>
                     </div>
                 </div>
                 <div class="header-actions">
@@ -283,9 +286,9 @@ function confirmDelete() {
                         :class="debugEnabled ? 'btn-success' : 'btn-secondary'"
                         @click="emit('toggle-debug')"
                     >
-                        {{ debugEnabled ? '● /djdebug ZAPNUTO' : '○ Zapnout /djdebug' }}
+                        {{ debugEnabled ? `● ${t('ui.creator.debug_on')}` : `○ ${t('ui.creator.debug_off')}` }}
                     </button>
-                    <button class="btn btn-close" title="Zavřít (ESC)" @click="emit('close')">✕</button>
+                    <button class="btn btn-close" :title="t('common.close')" @click="emit('close')">✕</button>
                 </div>
             </header>
 
@@ -294,24 +297,24 @@ function confirmDelete() {
                 <aside class="sidebar">
                     <div class="snapshot-card">
                         <div class="snap-head">
-                            <span>AKTUÁLNÍ PROSTŘEDÍ</span>
-                            <button class="btn btn-xs btn-ghost" @click="emit('refresh-snapshot')">↻ Obnovit</button>
+                            <span>{{ t('ui.creator.env_title') }}</span>
+                            <button class="btn btn-xs btn-ghost" @click="emit('refresh-snapshot')">↻ {{ t('ui.creator.refresh') }}</button>
                         </div>
                         <div class="snap-grid mono">
                             <div class="snap-item">
-                                <span class="snap-lbl">BUCKET</span>
+                                <span class="snap-lbl">{{ t('ui.creator.bucket') }}</span>
                                 <span class="snap-val c-warn">{{ snapshot.bucket }}</span>
                             </div>
                             <div class="snap-item">
-                                <span class="snap-lbl">INTERIOR ID</span>
-                                <span class="snap-val c-green">{{ snapshot.interiorId || '0 (Venku)' }}</span>
+                                <span class="snap-lbl">{{ t('ui.creator.interior_id') }}</span>
+                                <span class="snap-val c-green">{{ snapshot.interiorId || t('ui.creator.outside_tag') }}</span>
                             </div>
                             <div class="snap-item">
-                                <span class="snap-lbl">ROOM KEY</span>
+                                <span class="snap-lbl">{{ t('ui.creator.room_key') }}</span>
                                 <span class="snap-val">{{ snapshot.roomKey }}</span>
                             </div>
                             <div class="snap-item">
-                                <span class="snap-lbl">HEADING</span>
+                                <span class="snap-lbl">{{ t('ui.creator.heading') }}</span>
                                 <span class="snap-val">{{ Number(snapshot.heading || 0).toFixed(1) }}°</span>
                             </div>
                         </div>
@@ -323,8 +326,8 @@ function confirmDelete() {
                     </div>
 
                     <div class="zones-head">
-                        <span>DJ ZÓNY ({{ sortedZones.length }})</span>
-                        <button class="btn btn-xs btn-success" @click="startNewZone">+ Nová zóna</button>
+                        <span>{{ t('ui.creator.zones_title') }} ({{ sortedZones.length }})</span>
+                        <button class="btn btn-xs btn-success" @click="startNewZone">{{ t('ui.creator.new_zone') }}</button>
                     </div>
 
                     <div class="zones-list">
@@ -340,7 +343,7 @@ function confirmDelete() {
                                 <span class="mode-pill" :class="`mode-${z.mode}`">{{ String(z.mode).toUpperCase() }}</span>
                             </div>
                             <div class="zone-row-sub mono">
-                                {{ z.id }} • {{ (z.rooms || []).length }} místn. • {{ z.outdoor?.enabled ? 'Outdoor ON' : 'Outdoor OFF' }}
+                                {{ z.id }} • {{ (z.rooms || []).length }} {{ t('ui.creator.rooms_short') }} • {{ z.outdoor?.enabled ? t('ui.creator.outdoor_on') : t('ui.creator.outdoor_off') }}
                             </div>
                         </button>
                     </div>
@@ -355,21 +358,21 @@ function confirmDelete() {
                                 :class="{ active: activeTab === 'general' }"
                                 @click="activeTab = 'general'"
                             >
-                                Základní & Pult
+                                {{ t('ui.creator.tab_general') }}
                             </button>
                             <button
                                 class="tab-btn"
                                 :class="{ active: activeTab === 'rooms' }"
                                 @click="activeTab = 'rooms'"
                             >
-                                Místnosti ({{ draft.rooms.length }})
+                                {{ t('ui.creator.tab_rooms') }} ({{ draft.rooms.length }})
                             </button>
                             <button
                                 class="tab-btn"
                                 :class="{ active: activeTab === 'outdoor' }"
                                 @click="activeTab = 'outdoor'"
                             >
-                                Outdoor 3D ({{ draft.outdoor.enabled ? 'ON' : 'OFF' }})
+                                {{ t('ui.creator.tab_outdoor') }} ({{ draft.outdoor.enabled ? t('common.on') : t('common.off') }})
                             </button>
                         </div>
 
@@ -380,7 +383,7 @@ function confirmDelete() {
                                 class="btn btn-xs btn-ghost"
                                 @click="emit('teleport-booth', draft.target.coords)"
                             >
-                                Teleport k pultu
+                                {{ t('ui.creator.teleport') }}
                             </button>
                         </div>
                     </div>
@@ -390,33 +393,33 @@ function confirmDelete() {
                             <!-- TAB: Základní & Pult -->
                             <div v-if="activeTab === 'general'" key="general" class="form-grid">
                                 <div class="card">
-                                    <div class="card-title">Identifikace a akustický režim</div>
+                                    <div class="card-title">{{ t('ui.creator.ident_title') }}</div>
                                     <div class="row-2">
                                         <div class="field">
-                                            <label>Název zóny</label>
-                                            <input v-model="draft.label" type="text" placeholder="Např. Bahama Mamas" />
+                                            <label>{{ t('ui.creator.zone_name') }}</label>
+                                            <input v-model="draft.label" type="text" :placeholder="t('ui.creator.zone_name_placeholder')" />
                                         </div>
                                         <div class="field">
-                                            <label>ID zóny (slug)</label>
+                                            <label>{{ t('ui.creator.zone_id') }}</label>
                                             <input
                                                 v-model="draft.id"
                                                 type="text"
                                                 :disabled="draft.source !== 'new'"
-                                                placeholder="automaticky z názvu"
+                                                :placeholder="t('ui.creator.zone_id_placeholder')"
                                             />
                                         </div>
                                     </div>
                                     <div class="row-2">
                                         <div class="field">
-                                            <label>Režim zvuku</label>
+                                            <label>{{ t('ui.creator.audio_mode') }}</label>
                                             <select v-model="draft.mode">
-                                                <option value="hybrid">Hybrid (interiér místnosti + 3D outdoor únik)</option>
-                                                <option value="interior">Interior (pouze místnosti bez outdooru)</option>
-                                                <option value="3d">3D (prostorový útlum vzdáleností + stereo pan)</option>
+                                                <option value="hybrid">{{ t('ui.creator.mode_hybrid') }}</option>
+                                                <option value="interior">{{ t('ui.creator.mode_interior') }}</option>
+                                                <option value="3d">{{ t('ui.creator.mode_3d') }}</option>
                                             </select>
                                         </div>
                                         <div class="field">
-                                            <label>Povolené ESX joby (prázdné = Config.AllowedJobs)</label>
+                                            <label>{{ t('ui.creator.allowed_jobs') }}</label>
                                             <input v-model="draft.jobsText" type="text" placeholder="dj:0, bahama:1" />
                                         </div>
                                     </div>
@@ -424,9 +427,9 @@ function confirmDelete() {
 
                                 <div class="card">
                                     <div class="card-title-row">
-                                        <span>ox_target DJ pult (interakční box)</span>
+                                        <span>{{ t('ui.creator.booth_title') }}</span>
                                         <button class="btn btn-xs btn-deck-a" @click="moveTargetHere">
-                                            📍 Přesunout pult na aktuální pozici
+                                            📍 {{ t('ui.creator.move_booth_here') }}
                                         </button>
                                     </div>
                                     <div class="row-4">
@@ -443,25 +446,25 @@ function confirmDelete() {
                                             <input v-model.number="draft.target.coords.z" type="number" step="0.01" />
                                         </div>
                                         <div class="field">
-                                            <label>Rotace (°)</label>
+                                            <label>{{ t('ui.creator.rotation') }}</label>
                                             <input v-model.number="draft.target.rotation" type="number" step="1" />
                                         </div>
                                     </div>
                                     <div class="row-4">
                                         <div class="field">
-                                            <label>Šířka X (m)</label>
+                                            <label>{{ t('ui.creator.size_x') }}</label>
                                             <input v-model.number="draft.target.size.x" type="number" step="0.1" />
                                         </div>
                                         <div class="field">
-                                            <label>Hloubka Y (m)</label>
+                                            <label>{{ t('ui.creator.size_y') }}</label>
                                             <input v-model.number="draft.target.size.y" type="number" step="0.1" />
                                         </div>
                                         <div class="field">
-                                            <label>Výška Z (m)</label>
+                                            <label>{{ t('ui.creator.size_z') }}</label>
                                             <input v-model.number="draft.target.size.z" type="number" step="0.1" />
                                         </div>
                                         <div class="field">
-                                            <label>Dosah (m)</label>
+                                            <label>{{ t('ui.creator.distance') }}</label>
                                             <input v-model.number="draft.target.distance" type="number" step="0.1" />
                                         </div>
                                     </div>
@@ -471,16 +474,14 @@ function confirmDelete() {
                             <!-- TAB: Místnosti (Rooms) -->
                             <div v-else-if="activeTab === 'rooms'" key="rooms" class="rooms-tab">
                                 <div class="rooms-toolbar">
-                                    <div class="hint">
-                                        Každá místnost má vlastní střed, radius, gain, volitelný <code>bucket</code> (-1 = jakýkoliv) a <code>interiorId</code> (0 = nekontrolovat).
-                                    </div>
+                                    <div class="hint">{{ t('ui.creator.rooms_hint') }}</div>
                                     <button class="btn btn-success" @click="addRoomHere">
-                                        + Přidat místnost na aktuální pozici
+                                        {{ t('ui.creator.add_room_here') }}
                                     </button>
                                 </div>
 
                                 <div v-if="draft.rooms.length === 0" class="empty-box">
-                                    Zóna zatím nemá žádné místnosti. Klikni na „+ Přidat místnost na aktuální pozici“.
+                                    {{ t('ui.creator.rooms_empty') }}
                                 </div>
 
                                 <TransitionGroup v-else name="room-list" tag="div" class="rooms-stack">
@@ -490,42 +491,41 @@ function confirmDelete() {
                                             <div class="room-actions">
                                                 <button
                                                     class="btn btn-xs btn-deck-a"
-                                                    title="Nastaví souřadnice, Bucket a Interior ID podle aktuální pozice"
                                                     @click="applyCurrentEnvToRoom(room)"
                                                 >
-                                                    Použít aktuální pozici + Bucket ({{ snapshot.bucket }}) + IntID ({{ snapshot.interiorId }})
+                                                    {{ t('ui.creator.apply_current_env', { bucket: snapshot.bucket, interiorId: snapshot.interiorId }) }}
                                                 </button>
                                                 <button class="btn btn-xs btn-secondary" @click="moveRoomHere(room)">
-                                                    Jen pozici
+                                                    {{ t('ui.creator.only_coords') }}
                                                 </button>
                                                 <button class="btn btn-xs btn-danger" @click="removeRoom(idx)">
-                                                    Smazat
+                                                    {{ t('common.delete') }}
                                                 </button>
                                             </div>
                                         </div>
 
                                         <div class="row-3">
                                             <div class="field">
-                                                <label>Název místnosti</label>
+                                                <label>{{ t('ui.creator.room_name') }}</label>
                                                 <input v-model="room.label" type="text" />
                                             </div>
                                             <div class="field">
-                                                <label>Radius (m): {{ Number(room.radius).toFixed(1) }} m</label>
+                                                <label>{{ t('ui.creator.radius') }}: {{ Number(room.radius).toFixed(1) }} m</label>
                                                 <input v-model.number="room.radius" type="range" min="1.5" max="150" step="0.5" />
                                             </div>
                                             <div class="field">
-                                                <label>Gain: {{ Math.round(Number(room.gain) * 100) }}%</label>
+                                                <label>{{ t('ui.creator.gain') }}: {{ Math.round(Number(room.gain) * 100) }}%</label>
                                                 <input v-model.number="room.gain" type="range" min="0" max="1" step="0.05" />
                                             </div>
                                         </div>
 
                                         <div class="row-5">
                                             <div class="field">
-                                                <label>Bucket (-1 = any)</label>
+                                                <label>{{ t('ui.creator.bucket_any') }}</label>
                                                 <input v-model.number="room.bucket" type="number" min="-1" />
                                             </div>
                                             <div class="field">
-                                                <label>Interior ID (0 = off)</label>
+                                                <label>{{ t('ui.creator.interior_off') }}</label>
                                                 <input v-model.number="room.interiorId" type="number" min="0" />
                                             </div>
                                             <div class="field">
@@ -549,35 +549,35 @@ function confirmDelete() {
                             <div v-else key="outdoor" class="form-grid">
                                 <div class="card">
                                     <div class="card-title-row">
-                                        <span>Outdoor 3D únik zvuku před vchodem (režimy hybrid a 3d)</span>
+                                        <span>{{ t('ui.creator.outdoor_title') }}</span>
                                         <button class="btn btn-xs btn-deck-a" @click="moveOutdoorHere">
-                                            📍 Přesunout outdoor bod sem (+ Bucket {{ snapshot.bucket }})
+                                            📍 {{ t('ui.creator.move_outdoor_here', { bucket: snapshot.bucket }) }}
                                         </button>
                                     </div>
 
                                     <label class="toggle-box">
                                         <input v-model="draft.outdoor.enabled" type="checkbox" />
-                                        <span>Outdoor 3D únik zvuku je zapnutý</span>
+                                        <span>{{ t('ui.creator.outdoor_enabled') }}</span>
                                     </label>
 
                                     <div class="row-3">
                                         <div class="field">
-                                            <label>Popisek zdroje v telemetrii</label>
-                                            <input v-model="draft.outdoor.label" type="text" placeholder="Před vchodem" />
+                                            <label>{{ t('ui.creator.outdoor_label') }}</label>
+                                            <input v-model="draft.outdoor.label" type="text" :placeholder="t('common.outdoor_default')" />
                                         </div>
                                         <div class="field">
-                                            <label>Max vzdálenost: {{ Number(draft.outdoor.maxDistance).toFixed(1) }} m</label>
+                                            <label>{{ t('ui.creator.outdoor_max_dist') }}: {{ Number(draft.outdoor.maxDistance).toFixed(1) }} m</label>
                                             <input v-model.number="draft.outdoor.maxDistance" type="range" min="2" max="120" step="1" />
                                         </div>
                                         <div class="field">
-                                            <label>Max gain: {{ Math.round(Number(draft.outdoor.maxGain) * 100) }}%</label>
+                                            <label>{{ t('ui.creator.outdoor_max_gain') }}: {{ Math.round(Number(draft.outdoor.maxGain) * 100) }}%</label>
                                             <input v-model.number="draft.outdoor.maxGain" type="range" min="0" max="1" step="0.02" />
                                         </div>
                                     </div>
 
                                     <div class="row-4">
                                         <div class="field">
-                                            <label>Bucket (-1 = jakýkoliv)</label>
+                                            <label>{{ t('ui.creator.bucket_any_long') }}</label>
                                             <input v-model.number="draft.outdoor.bucket" type="number" min="-1" />
                                         </div>
                                         <div class="field">
@@ -606,7 +606,7 @@ function confirmDelete() {
                                 class="btn btn-warning"
                                 @click="emit('reset-zone', draft.id)"
                             >
-                                ↺ Obnovit z config.lua
+                                ↺ {{ t('ui.creator.reset_config') }}
                             </button>
                             <template v-if="draft.source !== 'new' && draft.id">
                                 <Transition name="tab-fade" mode="out-in">
@@ -616,12 +616,12 @@ function confirmDelete() {
                                         class="btn btn-danger"
                                         @click="confirmDeleteOpen = true"
                                     >
-                                        Smazat zónu
+                                        {{ t('ui.creator.delete_zone') }}
                                     </button>
                                     <div v-else key="del-confirm" class="confirm-inline">
-                                        <span>Opravdu smazat <strong>{{ draft.label }}</strong>?</span>
-                                        <button class="btn btn-xs btn-danger" @click="confirmDelete">Ano, smazat</button>
-                                        <button class="btn btn-xs btn-ghost" @click="confirmDeleteOpen = false">Zrušit</button>
+                                        <span>{{ t('ui.creator.delete_confirm') }} <strong>{{ draft.label }}</strong>?</span>
+                                        <button class="btn btn-xs btn-danger" @click="confirmDelete">{{ t('ui.creator.delete_yes') }}</button>
+                                        <button class="btn btn-xs btn-ghost" @click="confirmDeleteOpen = false">{{ t('common.cancel') }}</button>
                                     </div>
                                 </Transition>
                             </template>
@@ -634,7 +634,7 @@ function confirmDelete() {
                                 </span>
                             </Transition>
                             <button class="btn btn-primary" :disabled="saving" @click="saveCurrentZone">
-                                {{ saving ? 'Ukládám...' : '💾 Uložit a synchronizovat zónu' }}
+                                {{ saving ? t('ui.creator.saving') : `💾 ${t('ui.creator.save_sync')}` }}
                             </button>
                         </div>
                     </footer>

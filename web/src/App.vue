@@ -11,7 +11,9 @@ import {
     setAudioStateListener,
 } from './audio/AudioManager.js';
 import { createMockData, getPreviewMode, IS_FIVEM, postNui } from './services/nui.js';
+import { useI18n } from './services/i18n.js';
 
+const { localeCode, setLocale, t } = useI18n();
 const IS_DEV_BROWSER = import.meta.env.DEV && !IS_FIVEM;
 const devActiveView = ref('');
 
@@ -188,14 +190,14 @@ function handleCrossfadeInput({ value, commit }) {
 async function handleResolve({ url, targetDeck, onSuccess }) {
     if (resolving.value || !openZoneId.value) return;
     if (!url) {
-        statusText.value = 'Zadej YouTube nebo přímou audio URL.';
+        statusText.value = t('ui.queue.enter_url');
         statusKind.value = 'err';
         return;
     }
 
     ensureAudioContext();
     resolving.value = true;
-    statusText.value = 'Načítám skladbu přes resolver...';
+    statusText.value = t('ui.queue.resolving');
     statusKind.value = '';
 
     const res = await postNui('resolveAndAdd', {
@@ -207,11 +209,11 @@ async function handleResolve({ url, targetDeck, onSuccess }) {
 
     resolving.value = false;
     if (res && res.ok) {
-        statusText.value = res.message || 'Skladba přidána.';
+        statusText.value = res.message || t('ui.queue.added_ok');
         statusKind.value = 'ok';
         if (typeof onSuccess === 'function') onSuccess();
     } else {
-        statusText.value = (res && res.message) || 'Nepodařilo se načíst skladbu.';
+        statusText.value = (res && res.message) || t('ui.queue.resolve_error');
         statusKind.value = 'err';
     }
 }
@@ -250,9 +252,9 @@ async function handleCreatorSave(zonePayload) {
         } else if (!IS_FIVEM && zonePayload?.id) {
             zones[zonePayload.id] = { ...zonePayload, source: 'saved' };
         }
-        creatorFeedback.value = { kind: 'ok', text: res.message || 'Zóna uložena a synchronizována.' };
+        creatorFeedback.value = { kind: 'ok', text: res.message || t('ui.creator.saved_sync_ok') };
     } else {
-        creatorFeedback.value = { kind: 'err', text: (res && res.message) || 'Uložení selhalo.' };
+        creatorFeedback.value = { kind: 'err', text: (res && res.message) || t('notify.save_failed') };
     }
 }
 
@@ -263,9 +265,9 @@ async function handleCreatorDelete(zoneId) {
     creatorSaving.value = false;
     if (res && res.ok) {
         delete zones[zoneId];
-        creatorFeedback.value = { kind: 'ok', text: res.message || 'Zóna smazána.' };
+        creatorFeedback.value = { kind: 'ok', text: res.message || t('ui.creator.deleted_ok') };
     } else {
-        creatorFeedback.value = { kind: 'err', text: (res && res.message) || 'Smazání selhalo.' };
+        creatorFeedback.value = { kind: 'err', text: (res && res.message) || t('notify.delete_failed') };
     }
 }
 
@@ -275,9 +277,9 @@ async function handleCreatorReset(zoneId) {
     const res = await postNui('creator:resetZone', { zoneId });
     creatorSaving.value = false;
     if (res && res.ok) {
-        creatorFeedback.value = { kind: 'ok', text: res.message || 'Obnoveno z config.lua.' };
+        creatorFeedback.value = { kind: 'ok', text: res.message || t('ui.creator.reset_ok') };
     } else {
-        creatorFeedback.value = { kind: 'err', text: (res && res.message) || 'Obnovení selhalo.' };
+        creatorFeedback.value = { kind: 'err', text: (res && res.message) || t('notify.reset_failed') };
     }
 }
 
@@ -310,6 +312,10 @@ function replaceZones(nextZones) {
 function onNuiMessage(event) {
     const data = event.data;
     if (!data || !data.type) return;
+
+    if (data.locale || data.strings) {
+        setLocale(data.locale || localeCode.value, data.strings || null);
+    }
 
     switch (data.type) {
         case 'initAll': {
@@ -570,10 +576,13 @@ onBeforeUnmount(() => {
     <div v-if="IS_DEV_BROWSER" class="dev-switcher">
         <span class="dev-badge mono">AZ DEV</span>
         <button class="btn btn-xs" :class="devActiveView === 'deck' ? 'btn-primary' : 'btn-ghost'" @click="activateDevPreview('deck')">DJ Deck</button>
-        <button class="btn btn-xs" :class="devActiveView === 'creator' ? 'btn-primary' : 'btn-ghost'" @click="activateDevPreview('creator')">Creator: Základní</button>
-        <button class="btn btn-xs" :class="devActiveView === 'creator-rooms' ? 'btn-primary' : 'btn-ghost'" @click="activateDevPreview('creator-rooms')">Creator: Místnosti</button>
+        <button class="btn btn-xs" :class="devActiveView === 'creator' ? 'btn-primary' : 'btn-ghost'" @click="activateDevPreview('creator')">Creator: General</button>
+        <button class="btn btn-xs" :class="devActiveView === 'creator-rooms' ? 'btn-primary' : 'btn-ghost'" @click="activateDevPreview('creator-rooms')">Creator: Rooms</button>
         <button class="btn btn-xs" :class="devActiveView === 'creator-outdoor' ? 'btn-primary' : 'btn-ghost'" @click="activateDevPreview('creator-outdoor')">Creator: Outdoor</button>
         <button class="btn btn-xs" :class="devActiveView === 'debug' ? 'btn-primary' : 'btn-ghost'" @click="activateDevPreview('debug')">Debug HUD</button>
+        <span class="dev-sep"></span>
+        <button class="btn btn-xs" :class="localeCode === 'cs' ? 'btn-success' : 'btn-ghost'" @click="setLocale('cs')">CZ</button>
+        <button class="btn btn-xs" :class="localeCode === 'en' ? 'btn-success' : 'btn-ghost'" @click="setLocale('en')">EN</button>
     </div>
 </template>
 
@@ -608,5 +617,11 @@ onBeforeUnmount(() => {
     color: var(--accent-a);
     letter-spacing: 0.8px;
     padding-right: 4px;
+}
+.dev-sep {
+    width: 1px;
+    height: 18px;
+    background: var(--border-strong);
+    margin: 0 2px;
 }
 </style>

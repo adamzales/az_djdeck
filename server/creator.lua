@@ -182,7 +182,7 @@ local function normalizeJobs(rawJobs)
 end
 
 function DJServer.NormalizeZone(raw, fallbackId, sourceTag)
-    if type(raw) ~= 'table' then return nil, 'Neplatná data zóny.' end
+    if type(raw) ~= 'table' then return nil, Locale.T('server.invalid_zone_data') end
 
     local id = slugify(raw.id or fallbackId)
     local label = tostring(raw.label or id)
@@ -259,11 +259,11 @@ end
 function DJServer.SaveOverridesToDisk()
     local encoded = json.encode(DJServer.SavedOverrides, { indent = true })
     if not encoded then
-        return false, 'Nepodařilo se serializovat data zón do JSON.'
+        return false, Locale.T('server.json_encode_error')
     end
     local ok = SaveResourceFile(RESOURCE_NAME, ZONES_FILE, encoded, -1)
     if not ok then
-        return false, 'SaveResourceFile selhalo při zápisu do data/zones.json.'
+        return false, Locale.T('server.json_save_error')
     end
     return true
 end
@@ -342,18 +342,18 @@ end)
 -- Callback: uložení nové nebo upravené zóny
 lib.callback.register('az_djdeck:creator:saveZone', function(source, zonePayload)
     if not DJServer.IsAdmin(source) then
-        return { ok = false, message = 'Nemáš oprávnění pro DJ Creator.' }
+        return { ok = false, message = Locale.T('server.no_creator_permission') }
     end
 
     if type(zonePayload) ~= 'table' then
-        return { ok = false, message = 'Chybí data zóny.' }
+        return { ok = false, message = Locale.T('server.missing_zone_data') }
     end
 
     local zoneId = slugify(zonePayload.id or zonePayload.label)
     local sourceTag = (Config.Zones and Config.Zones[zoneId] ~= nil) and 'override' or 'saved'
     local normalized, err = DJServer.NormalizeZone(zonePayload, zoneId, sourceTag)
     if not normalized then
-        return { ok = false, message = err or 'Validace zóny selhala.' }
+        return { ok = false, message = err or Locale.T('server.zone_validation_failed') }
     end
 
     local toStore = deepCopy(normalized)
@@ -379,7 +379,7 @@ lib.callback.register('az_djdeck:creator:saveZone', function(source, zonePayload
 
     return {
         ok = true,
-        message = ('Zóna "%s" (%s) byla uložena.'):format(normalized.label, normalized.id),
+        message = Locale.T('server.zone_saved', normalized.label, normalized.id),
         zone = DJServer.Zones[normalized.id],
     }
 end)
@@ -387,12 +387,12 @@ end)
 -- Callback: smazání zóny (u config zóny zapíše tombstone __deleted = true)
 lib.callback.register('az_djdeck:creator:deleteZone', function(source, zoneId)
     if not DJServer.IsAdmin(source) then
-        return { ok = false, message = 'Nemáš oprávnění pro DJ Creator.' }
+        return { ok = false, message = Locale.T('server.no_creator_permission') }
     end
 
     zoneId = slugify(zoneId)
     if not DJServer.Zones[zoneId] then
-        return { ok = false, message = 'Zóna nebyla nalezena.' }
+        return { ok = false, message = Locale.T('server.zone_not_found') }
     end
 
     local isConfigZone = Config.Zones and Config.Zones[zoneId] ~= nil
@@ -418,19 +418,19 @@ lib.callback.register('az_djdeck:creator:deleteZone', function(source, zoneId)
 
     return {
         ok = true,
-        message = ('Zóna "%s" byla smazána.'):format(zoneId),
+        message = Locale.T('server.zone_deleted', zoneId),
     }
 end)
 
 -- Callback: obnovení výchozí config zóny (odstraní override / tombstone)
 lib.callback.register('az_djdeck:creator:resetZone', function(source, zoneId)
     if not DJServer.IsAdmin(source) then
-        return { ok = false, message = 'Nemáš oprávnění pro DJ Creator.' }
+        return { ok = false, message = Locale.T('server.no_creator_permission') }
     end
 
     zoneId = slugify(zoneId)
     if not (Config.Zones and Config.Zones[zoneId]) then
-        return { ok = false, message = 'Tato zóna nemá výchozí definici v config.lua.' }
+        return { ok = false, message = Locale.T('server.zone_no_config_default') }
     end
 
     DJServer.SavedOverrides[zoneId] = nil
@@ -447,6 +447,6 @@ lib.callback.register('az_djdeck:creator:resetZone', function(source, zoneId)
     DJServer.BroadcastZones(-1)
     return {
         ok = true,
-        message = ('Zóna "%s" byla obnovena podle config.lua.'):format(zoneId),
+        message = Locale.T('server.zone_reset', zoneId),
     }
 end)

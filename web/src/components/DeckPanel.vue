@@ -1,6 +1,9 @@
 <script setup>
 import { computed } from 'vue';
 import { clamp, formatTime } from '../services/nui.js';
+import { useI18n } from '../services/i18n.js';
+
+const { t } = useI18n();
 
 const props = defineProps({
     deckKey: { type: String, required: true }, // 'A' | 'B'
@@ -55,19 +58,19 @@ function onVolInput(evt, commit = false) {
     >
         <div class="deck-header">
             <div class="deck-title-group">
-                <div class="deck-badge">DECK {{ deckKey }}</div>
+                <div class="deck-badge">{{ t('ui.deck.deck_label') }} {{ deckKey }}</div>
                 <span v-if="isActive" class="deck-active-tag">
                     <span class="eq-bars" :class="{ active: deck.playing }">
                         <i></i><i></i><i></i>
                     </span>
-                    ON AIR
+                    {{ t('ui.deck.on_air') }}
                 </span>
             </div>
             <button
                 class="btn btn-ghost btn-xs"
                 @click="emit('action', { action: 'resetEq', deck: deckKey })"
             >
-                Reset EQ
+                {{ t('ui.deck.reset_eq') }}
             </button>
         </div>
 
@@ -84,10 +87,10 @@ function onVolInput(evt, commit = false) {
             </div>
 
             <div class="track-meta">
-                <div class="track-title">{{ deck.track?.title || 'Žádná skladba' }}</div>
-                <div class="track-author">{{ deck.track?.author || 'Načti skladbu z fronty nebo URL' }}</div>
+                <div class="track-title">{{ deck.track?.title || t('ui.deck.no_track') }}</div>
+                <div class="track-author">{{ deck.track?.author || t('ui.deck.no_track_hint') }}</div>
                 <div v-if="deck.track?.requestedBy" class="track-req">
-                    Přidal: {{ deck.track.requestedBy }}
+                    {{ t('ui.deck.added_by') }} {{ deck.track.requestedBy }}
                 </div>
             </div>
         </div>
@@ -97,7 +100,7 @@ function onVolInput(evt, commit = false) {
                 <span>{{ formatTime(elapsed) }}</span>
                 <span>{{ durationLabel }}</span>
             </div>
-            <div class="progress-bar" title="Kliknutím přeskočíš" @click="onSeekClick">
+            <div class="progress-bar" :title="t('ui.deck.seek_title')" @click="onSeekClick">
                 <div class="progress-fill" :style="{ width: `${progressPct.toFixed(2)}%` }">
                     <span class="progress-knob"></span>
                 </div>
@@ -110,16 +113,16 @@ function onVolInput(evt, commit = false) {
                 :class="{ 'is-playing': deck.playing }"
                 @click="emit('action', { action: 'togglePlay', deck: deckKey })"
             >
-                {{ deck.playing ? '❚❚ PAUSE' : '▶ PLAY' }}
+                {{ deck.playing ? `❚❚ ${t('ui.deck.pause')}` : `▶ ${t('ui.deck.play')}` }}
             </button>
-            <button class="btn btn-secondary" @click="emit('action', { action: 'cue', deck: deckKey })">CUE</button>
-            <button class="btn btn-secondary" @click="emit('action', { action: 'stop', deck: deckKey })">■ STOP</button>
+            <button class="btn btn-secondary" @click="emit('action', { action: 'cue', deck: deckKey })">{{ t('ui.deck.cue') }}</button>
+            <button class="btn btn-secondary" @click="emit('action', { action: 'stop', deck: deckKey })">■ {{ t('ui.deck.stop') }}</button>
             <button
                 class="btn btn-ghost"
-                title="Načíst další skladbu z fronty"
+                :title="t('ui.deck.from_queue_title')"
                 @click="emit('action', { action: 'loadFromQueue', deck: deckKey, index: 1, autoplay: true })"
             >
-                + Z fronty
+                {{ t('ui.deck.from_queue') }}
             </button>
         </div>
 
@@ -127,7 +130,7 @@ function onVolInput(evt, commit = false) {
             <div class="eq-grid">
                 <div class="slider-col">
                     <div class="slider-head">
-                        <label>LOW</label>
+                        <label>{{ t('ui.deck.low') }}</label>
                         <span class="mono val-readout">{{ Number(deck.eq.low).toFixed(1) }} dB</span>
                     </div>
                     <input
@@ -142,7 +145,7 @@ function onVolInput(evt, commit = false) {
                 </div>
                 <div class="slider-col">
                     <div class="slider-head">
-                        <label>MID</label>
+                        <label>{{ t('ui.deck.mid') }}</label>
                         <span class="mono val-readout">{{ Number(deck.eq.mid).toFixed(1) }} dB</span>
                     </div>
                     <input
@@ -157,7 +160,7 @@ function onVolInput(evt, commit = false) {
                 </div>
                 <div class="slider-col">
                     <div class="slider-head">
-                        <label>HIGH</label>
+                        <label>{{ t('ui.deck.high') }}</label>
                         <span class="mono val-readout">{{ Number(deck.eq.high).toFixed(1) }} dB</span>
                     </div>
                     <input
@@ -173,7 +176,7 @@ function onVolInput(evt, commit = false) {
             </div>
 
             <div class="fader-row">
-                <label>KANÁL {{ deckKey }}</label>
+                <label>{{ t('ui.deck.channel') }} {{ deckKey }}</label>
                 <input
                     type="range"
                     min="0"

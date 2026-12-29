@@ -1,7 +1,9 @@
 <script setup>
 import { computed } from 'vue';
 import { clamp } from '../services/nui.js';
+import { useI18n } from '../services/i18n.js';
 
+const { t } = useI18n();
 const SEGMENTS = 16;
 
 const props = defineProps({
@@ -39,11 +41,11 @@ function onAutoFade(evt, commit) {
 
 <template>
     <section class="mixer">
-        <div class="mixer-title">MIXER</div>
+        <div class="mixer-title">{{ t('ui.mixer.title') }}</div>
 
         <div class="vu-wrap">
             <div class="vu-head mono">
-                <span>OUTPUT LEVEL</span>
+                <span>{{ t('ui.mixer.output_level') }}</span>
                 <span>{{ Math.round(vuLevel * 100) }}%</span>
             </div>
             <div class="vu-row">
@@ -72,7 +74,7 @@ function onAutoFade(evt, commit) {
 
         <div class="mixer-block">
             <div class="mixer-row-head">
-                <label>MASTER VOLUME</label>
+                <label>{{ t('ui.mixer.master_volume') }}</label>
                 <span class="mono">{{ Math.round(masterVolume * 100) }}%</span>
             </div>
             <input
@@ -88,8 +90,8 @@ function onAutoFade(evt, commit) {
 
         <div class="mixer-block">
             <div class="mixer-row-head">
-                <label>AUTO-CROSSFADE</label>
-                <span class="mono">{{ autoCrossfadeSec > 0 ? `${Math.round(autoCrossfadeSec)} s` : 'OFF' }}</span>
+                <label>{{ t('ui.mixer.auto_crossfade') }}</label>
+                <span class="mono">{{ autoCrossfadeSec > 0 ? `${Math.round(autoCrossfadeSec)} s` : t('common.off') }}</span>
             </div>
             <input
                 type="range"
@@ -100,12 +102,12 @@ function onAutoFade(evt, commit) {
                 @input="onAutoFade($event, false)"
                 @change="onAutoFade($event, true)"
             />
-            <div class="mixer-hint">0 s = vypnuto (přechod před koncem skladby)</div>
+            <div class="mixer-hint">{{ t('ui.mixer.auto_crossfade_hint') }}</div>
         </div>
 
         <div class="mixer-block">
             <div class="mixer-row-head">
-                <label>CROSSFADER</label>
+                <label>{{ t('ui.mixer.crossfader') }}</label>
                 <span class="mono">A {{ pctA }}% / B {{ pctB }}%</span>
             </div>
             <input
@@ -120,13 +122,13 @@ function onAutoFade(evt, commit) {
             />
             <div class="snap-row">
                 <button class="btn btn-xs btn-deck-a" @click="emit('action', { action: 'setCrossfader', value: 0.0 })">A</button>
-                <button class="btn btn-xs btn-secondary" @click="emit('action', { action: 'setCrossfader', value: 0.5 })">STŘED</button>
+                <button class="btn btn-xs btn-secondary" @click="emit('action', { action: 'setCrossfader', value: 0.5 })">{{ t('ui.mixer.center') }}</button>
                 <button class="btn btn-xs btn-deck-b" @click="emit('action', { action: 'setCrossfader', value: 1.0 })">B</button>
             </div>
         </div>
 
         <button class="btn btn-primary btn-skip" @click="emit('action', { action: 'skipNext' })">
-            ▶▶ Přejít na další ve frontě
+            ▶▶ {{ t('ui.mixer.skip_next') }}
         </button>
     </section>
 </template>
