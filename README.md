@@ -21,6 +21,16 @@ Complete FiveM resource for **ESX** combining **ox_target**, **ox_lib**, **Vue 3
 <a id="cz-česká-dokumentace"></a>
 ## 🇨🇿 Česká dokumentace
 
+> [!IMPORTANT]
+> **VYŽADUJE VPS (NE BĚŽNÝ GAMEHOSTING)!**
+>
+> Tento script ke svému fungování vyžaduje vlastní **VPS / dedikovaný server** (nebo alespoň samostatné VPS / Docker host pro běh resolveru), protože využívá externí službu **`resolver/server.js`** (**Node.js 18+** nebo **Docker**), která:
+> - spouští systémový nástroj **`yt-dlp`** pro extrakci YouTube audio streamů a metadat,
+> - funguje jako **HTTP/HTTPS CORS stream proxy** (`/stream/:token` s podporou `Range` hlaviček), aby FiveM CEF **Web Audio API** (3-pásmový EQ, crossfader, stereo panning, vizualizér) mohlo streamy přímo přehrávat z PC hráčů,
+> - vyžaduje vlastní běžící proces na pozadí a veřejně dostupný port / doménu (`PUBLIC_BASE_URL`).
+>
+> **Běžný FiveM gamehosting** (pouze FTP / txAdmin bez možnosti spouštět vlastní Node.js/Docker služby, instalovat `yt-dlp` a otevírat vlastní porty) **nestačí**. *(Pokud máš FiveM server na gamehostingu, musíš mít alespoň malé externí VPS pro `resolver` a jeho veřejnou adresu zadat do `Config.ResolverEndpoint`.)*
+
 ### Hlavní funkce
 
 - **Dual Deck A / B (Web Audio API)** izolovaný per-zone:
@@ -122,6 +132,16 @@ npm run build    # Sestaví produkční NUI bundle do ../html/
 
 <a id="en-english-documentation"></a>
 ## 🇬🇧 English Documentation
+
+> [!IMPORTANT]
+> **REQUIRES A VPS (NOT STANDARD GAME HOSTING)!**
+>
+> This resource requires a **VPS / dedicated server** (or at least a separate VPS / Docker host for the resolver), because it relies on the external **`resolver/server.js`** service (**Node.js 18+** or **Docker**), which:
+> - runs the **`yt-dlp`** system binary to extract YouTube audio streams and metadata,
+> - acts as an **HTTP/HTTPS CORS stream proxy** (`/stream/:token` with `Range` header forwarding) required by FiveM CEF's **Web Audio API** (3-band EQ, crossfader, stereo panning, spectrum analyser) on player clients,
+> - needs a persistent background process and a publicly reachable port / domain (`PUBLIC_BASE_URL`).
+>
+> **Standard FiveM game hosting** (FTP / txAdmin-only without custom Node.js/Docker processes, `yt-dlp` installation, or custom open ports) **is not sufficient**. *(If your FiveM server runs on game hosting, you must host the `resolver` separately on a VPS/Docker host and point `Config.ResolverEndpoint` to its public URL.)*
 
 ### Key Features
 
