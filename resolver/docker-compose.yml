@@ -1,0 +1,17 @@
+services:
+  resolver:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: az_djdeck_resolver
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3010}:3010"
+    environment:
+      PORT: "3010"
+      HOST: "0.0.0.0"
+      # V produkci nastav veřejnou URL dosažitelnou z PC hráčů (např. https://dj.tvujserver.cz)
+      # In production, set a public URL reachable from player clients (e.g. https://dj.yourserver.com)
+      PUBLIC_BASE_URL: "${PUBLIC_BASE_URL:-http://127.0.0.1:3010}"
+      CACHE_TTL_MS: "${CACHE_TTL_MS:-900000}"
+      YTDLP_BIN: "yt-dlp"

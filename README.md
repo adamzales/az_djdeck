@@ -60,12 +60,28 @@ Complete FiveM resource for **ESX** combining **ox_target**, **ox_lib**, **Vue 3
 3. Uprav [`config.lua`](config.lua):
    - Nastav `Config.Locale` (`'cs'`, `'en'` nebo vlastní JSON v `locales/`).
    - Nastav `Config.ResolverEndpoint`, `Config.AllowedJobs`, `Config.AdminGroups` a výchozí `Config.Zones`.
-4. Spusť resolver:
+4. Spusť resolver (přímo přes Node.js **nebo** přes Docker):
+
+   **Varianta A — Node.js:**
    ```bash
    cd az_djdeck/resolver
    # Volitelné proměnné prostředí:
    # PORT=3010 PUBLIC_BASE_URL=https://dj.tvujserver.cz YTDLP_BIN=yt-dlp
    npm start
+   ```
+
+   **Varianta B — Docker / Docker Compose (obsahuje Node 22 + `yt-dlp` + `ffmpeg` + healthcheck):**
+   ```bash
+   cd az_djdeck/resolver
+   cp .env.example .env
+   # Uprav PUBLIC_BASE_URL v .env na veřejnou adresu resolveru (např. https://dj.tvujserver.cz)
+   docker compose up -d --build
+
+   # Ověření stavu:
+   curl http://127.0.0.1:3010/health
+
+   # Aktualizace yt-dlp na nejnovější verzi:
+   docker compose build --no-cache && docker compose up -d
    ```
 
 ### Ovládání ve hře
@@ -146,12 +162,28 @@ npm run build    # Sestaví produkční NUI bundle do ../html/
 3. Edit [`config.lua`](config.lua):
    - Set `Config.Locale = 'en'` (or `'cs'` / custom locale).
    - Configure `Config.ResolverEndpoint`, `Config.AllowedJobs`, `Config.AdminGroups`, and default `Config.Zones`.
-4. Start the resolver:
+4. Start the resolver (directly via Node.js **or** with Docker):
+
+   **Option A — Node.js:**
    ```bash
    cd az_djdeck/resolver
    # Optional environment variables:
    # PORT=3010 PUBLIC_BASE_URL=https://dj.yourserver.com YTDLP_BIN=yt-dlp
    npm start
+   ```
+
+   **Option B — Docker / Docker Compose (bundles Node 22 + latest `yt-dlp` + `ffmpeg` + healthcheck):**
+   ```bash
+   cd az_djdeck/resolver
+   cp .env.example .env
+   # Edit PUBLIC_BASE_URL in .env to a URL reachable from player clients (e.g. https://dj.yourserver.com)
+   docker compose up -d --build
+
+   # Health check:
+   curl http://127.0.0.1:3010/health
+
+   # Update yt-dlp to the latest release:
+   docker compose build --no-cache && docker compose up -d
    ```
 
 > **Production Resolver Note:** When hosting on a public server, set `PUBLIC_BASE_URL` to a URL reachable from player clients (e.g. `https://dj.yourserver.com`) and point `Config.ResolverEndpoint` to it so `<audio>` elements in FiveM CEF can stream `/stream/:token` with CORS headers.
@@ -200,6 +232,10 @@ az_djdeck/
 │   └── dj.js
 ├── web/                       # Vue 3 + Vite source code (on main branch only, omitted from release zip)
 └── resolver/
+    ├── Dockerfile             # Alpine Node 22 + yt-dlp + ffmpeg + healthcheck
+    ├── docker-compose.yml     # Ready-to-run Docker Compose stack
+    ├── .dockerignore
+    ├── .env.example
     ├── package.json
     └── server.js
 ```
