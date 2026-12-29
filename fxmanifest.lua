@@ -5,7 +5,7 @@ lua54 'yes'
 name 'az_djdeck'
 author 'adamzales with Gemini Neon'
 description 'ESX + ox_target + ox_lib + Vue 3 NUI Web Audio Dual-Deck DJ system with multi-room/hybrid interiors, in-game Creator, and YouTube resolver'
-version '1.0.0'
+version '1.0.1'
 
 ui_page 'html/index.html'
 

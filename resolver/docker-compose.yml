@@ -13,5 +13,5 @@ services:
       # V produkci nastav veřejnou URL dosažitelnou z PC hráčů (např. https://dj.tvujserver.cz)
       # In production, set a public URL reachable from player clients (e.g. https://dj.yourserver.com)
       PUBLIC_BASE_URL: "${PUBLIC_BASE_URL:-http://127.0.0.1:3010}"
-      CACHE_TTL_MS: "${CACHE_TTL_MS:-900000}"
+      CACHE_TTL_MS: "${CACHE_TTL_MS:-86400000}"
       YTDLP_BIN: "yt-dlp"

@@ -25,7 +25,7 @@ const PORT = parseInt(process.env.PORT || '3010', 10);
 const HOST = process.env.HOST || '0.0.0.0';
 const PUBLIC_BASE_URL = (process.env.PUBLIC_BASE_URL || '').replace(/\/+$/, '');
 const YTDLP_BIN = process.env.YTDLP_BIN || 'yt-dlp';
-const CACHE_TTL_MS = parseInt(process.env.CACHE_TTL_MS || String(15 * 60 * 1000), 10);
+const CACHE_TTL_MS = parseInt(process.env.CACHE_TTL_MS || String(24 * 60 * 60 * 1000), 10);
 const MAX_REDIRECTS = 5;
 
 let ytdlpAvailable = false;
