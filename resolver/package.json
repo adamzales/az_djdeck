@@ -1,0 +1,13 @@
+{
+  "name": "az-djdeck-resolver",
+  "version": "1.0.0",
+  "description": "Lehký HTTP resolver + CORS audio stream proxy pro FiveM resource az_djdeck (YouTube přes yt-dlp + přímé audio URL).",
+  "main": "server.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "MIT"
+}
